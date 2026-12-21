@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Mi CDV: cálculo por diferencia de vectores.">
+  <title>Mi CDV | Cálculo por Diferencia de Vectores</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --panel: #131a26;
+      --border: #233047;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --green: #10b981;
+      --amber: #f59e0b;
+      --red: #ef4444;
+    }
+    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body { background: var(--bg); color: var(--text); margin: 0; padding: 16px; display: flex; justify-content: center; }
+    .container { width: 100%; max-width: 680px; }
+    header { text-align: center; border-bottom: 1px solid var(--border); padding-bottom: 16px; margin-bottom: 20px; }
+    header h1 { margin: 0; font-size: 1.6rem; letter-spacing: 1px; color: var(--accent); }
+    header p { margin: 4px 0 0; font-size: 0.85rem; color: var(--muted); text-transform: uppercase; letter-spacing: 1.5px; }
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 18px; margin-bottom: 16px; }
+    .card-title { font-size: 0.9rem; font-weight: 700; color: var(--accent); text-transform: uppercase; margin-bottom: 12px; display: flex; justify-content: space-between; gap: 12px; }
+    label { display: block; font-size: 0.9rem; margin-bottom: 6px; font-weight: 600; }
+    select, input[type="text"], textarea { width: 100%; background: #090d14; border: 1px solid var(--border); color: var(--text); padding: 10px; border-radius: 6px; font-size: 0.95rem; margin-bottom: 14px; }
+    textarea { resize: vertical; min-height: 70px; }
+    .range-wrap { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+    input[type="range"] { flex: 1; accent-color: var(--accent); }
+    .range-val { background: #090d14; border: 1px solid var(--border); padding: 4px 10px; border-radius: 6px; font-weight: bold; color: var(--accent); min-width: 55px; text-align: center; }
+    .switch-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-top: 1px solid var(--border); gap: 12px; }
+    .switch-row span { font-size: 0.88rem; padding-right: 12px; }
+    input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--accent); cursor: pointer; flex: 0 0 auto; }
+    .btn-calc { width: 100%; background: var(--accent); color: #05080f; border: none; padding: 14px; font-size: 1rem; font-weight: 800; border-radius: 8px; cursor: pointer; text-transform: uppercase; letter-spacing: 1px; }
+    .btn-calc:hover { opacity: 0.9; }
+    #resultado { display: none; }
+    .semaforo-box { display: flex; align-items: center; gap: 18px; background: #090d14; padding: 16px; border-radius: 8px; border: 1px solid var(--border); margin-bottom: 16px; }
+    .lights { display: flex; flex-direction: column; gap: 8px; background: #05070b; padding: 10px; border-radius: 20px; border: 1px solid #1e293b; }
+    .light { width: 24px; height: 24px; border-radius: 50%; background: #1e293b; transition: 0.3s; }
+    .light.red.on { background: var(--red); box-shadow: 0 0 15px var(--red); }
+    .light.amber.on { background: var(--amber); box-shadow: 0 0 15px var(--amber); }
+    .light.green.on { background: var(--green); box-shadow: 0 0 15px var(--green); }
+    .veredicto-txt h2 { margin: 0 0 6px; font-size: 1.2rem; }
+    .veredicto-txt p { margin: 0; font-size: 0.9rem; color: var(--muted); }
+    .metrics-grid { display: grid; grid-template-columns: 1fr; gap: 10px; margin-bottom: 16px; }
+    .metric-item { background: #090d14; padding: 12px; border-radius: 6px; border-left: 3px solid var(--accent); font-size: 0.88rem; }
+    .protocolo-box { background: rgba(56, 189, 248, 0.08); border: 1px solid var(--accent); border-radius: 8px; padding: 14px; }
+    .protocolo-box h3 { margin: 0 0 10px; font-size: 0.95rem; color: var(--accent); text-transform: uppercase; }
+    .protocolo-box ul { margin: 0; padding-left: 18px; font-size: 0.9rem; line-height: 1.5; }
+    .btn-wa { display: block; text-align: center; background: #25D366; color: #05080f; text-decoration: none; font-weight: 800; padding: 12px; border-radius: 8px; margin-top: 14px; font-size: 0.95rem; }
+    @media (max-width: 420px) { body { padding: 10px; } .card { padding: 14px; } header p { letter-spacing: 1px; } }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>MI CDV</h1>
+      <p>Cálculo por Diferencia de Vectores • Sala de Decisión</p>
+    </header>
+
+    <div class="card">
+      <div class="card-title"><span>0. Espectro Base del Operador</span><span>Eg(t) Activo</span></div>
+      <label for="perfil">Selecciona Perfil de Calibración:</label>
+      <select id="perfil" onchange="cargarPreset()">
+        <option value="custom">Operador Estándar (Personalizado)</option>
+        <option value="jacinto">Caso 001: Jacinto P. (Capital $60k / Entorno Alto Riesgo)</option>
+        <option value="fidel">Caso 002: Fidel M. (Sin empleo / Migración $1,800)</option>
+        <option value="saul">Caso 003: Saúl V. (18 años / Presión Social Periferia)</option>
+      </select>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>Ingreso de Vectores</span><span>6 Pasos</span></div>
+      <label for="p1">1. Idea o Preocupación Principal (Fotografía Inicial):</label>
+      <input type="text" id="p1" placeholder="Ej: Invertir mis ahorros en un negocio o emigrar...">
+      <label for="p2">2. Datos e Información Comprobable (Hechos objetivos, sin suposiciones):</label>
+      <textarea id="p2" placeholder="Ej: Tengo $5,000 líquidos en cuenta, contrato firmado, cero deudas..."></textarea>
+      <label for="p3">3. Nivel de Avance o Preparación Real (0% a 100%):</label>
+      <div class="range-wrap">
+        <input type="range" id="p3" min="0" max="100" value="20" oninput="document.getElementById('val3').innerText = this.value + '%'">
+        <span class="range-val" id="val3">20%</span>
+      </div>
+      <div class="switch-row"><span><strong>4. Desarrollo:</strong> Activar optimización del proyecto en curso</span><input type="checkbox" id="p4" checked></div>
+      <div class="switch-row"><span><strong>5. Métricas:</strong> Autorizo evaluación estricta (ISR, ICE, ILO, Timing)</span><input type="checkbox" id="p5" checked></div>
+      <div class="switch-row"><span><strong>6. Parámetros:</strong> Acepto acogerme al Protocolo de Silencio y Acción</span><input type="checkbox" id="p6" checked></div>
+      <br>
+      <button class="btn-calc" onclick="calcularVector()">Ejecutar Cálculo y Encender Semáforo</button>
+    </div>
+
+    <div class="card" id="resultado" aria-live="polite">
+      <div class="card-title"><span>Diagnóstico Sistémico</span><span>Protocolo Emitido</span></div>
+      <div class="semaforo-box">
+        <div class="lights" aria-hidden="true">
+          <div class="light red" id="luz-roja"></div>
+          <div class="light amber" id="luz-ambar"></div>
+          <div class="light green" id="luz-verde"></div>
+        </div>
+        <div class="veredicto-txt"><h2 id="titulo-veredicto">---</h2><p id="desc-veredicto">---</p></div>
+      </div>
+      <div class="metrics-grid">
+        <div class="metric-item" id="m-isr"></div>
+        <div class="metric-item" id="m-ice"></div>
+        <div class="metric-item" id="m-timing"></div>
+      </div>
+      <div class="protocolo-box">
+        <h3>🛡️ Ficha de Respuesta y Omisión Controlada</h3>
+        <ul id="lista-protocolo"></ul>
+        <a id="link-wa" class="btn-wa" href="#" target="_blank" rel="noopener noreferrer">Solicitar Auditoría Personalizada por WhatsApp ($10 USD)</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const TELEFONO_OPERADOR = "593983166565";
+
+    function cargarPreset() {
+      const perfil = document.getElementById('perfil').value;
+      const p1 = document.getElementById('p1');
+      const p2 = document.getElementById('p2');
+      const p3 = document.getElementById('p3');
+      if (perfil === 'jacinto') {
+        p1.value = "Proteger $60,000 de liquidación: ¿Departamento o bote de pesca?";
+        p2.value = "$60,000 líquidos únicos, 0 experiencia en pesca, entorno Guayaquil con alta extorsión.";
+        p3.value = 15;
+      } else if (perfil === 'fidel') {
+        p1.value = "Emigrar a España sin empleo formal";
+        p2.value = "Título diseño gráfico, pasaporte en trámite, $1,800 por venta de auto usado, pasaje prestado.";
+        p3.value = 10;
+      } else if (perfil === 'saul') {
+        p1.value = "Asistir a fiesta fuera de la ciudad con amigos de colegio";
+        p2.value = "Permiso abierto de mamá, transporte dependiente de terceros, regreso de madrugada.";
+        p3.value = 30;
+      } else {
+        p1.value = '';
+        p2.value = '';
+        p3.value = 20;
+      }
+      document.getElementById('val3').innerText = p3.value + '%';
+    }
+
+    function calcularVector() {
+      const idea = document.getElementById('p1').value.trim();
+      const datos = document.getElementById('p2').value.trim();
+      const avance = Number.parseInt(document.getElementById('p3').value, 10);
+      const c4 = document.getElementById('p4').checked;
+      const c5 = document.getElementById('p5').checked;
+      const c6 = document.getElementById('p6').checked;
+
+      if (!idea) {
+        alert("Paso 1 requerido: Describe tu idea o preocupación principal.");
+        return;
+      }
+
+      document.getElementById('luz-roja').classList.remove('on');
+      document.getElementById('luz-ambar').classList.remove('on');
+      document.getElementById('luz-verde').classList.remove('on');
+
+      let estado = 'VERDE';
+      if (!c4 || !c5 || !c6 || datos.length < 15 || avance < 25) {
+        estado = 'ROJO';
+      } else if (avance < 65) {
+        estado = 'AMBAR';
+      }
+
+      const titulo = document.getElementById('titulo-veredicto');
+      const desc = document.getElementById('desc-veredicto');
+      const mIsr = document.getElementById('m-isr');
+      const mIce = document.getElementById('m-ice');
+      const mTim = document.getElementById('m-timing');
+      const lista = document.getElementById('lista-protocolo');
+
+      if (estado === 'ROJO') {
+        document.getElementById('luz-roja').classList.add('on');
+        titulo.innerText = '🔴 ABORTAR / DETENER DESPLIEGUE';
+        titulo.style.color = 'var(--red)';
+        desc.innerText = 'Vulnerabilidad crítica o falta de datos comprobables y disciplina operativa.';
+        mIsr.innerHTML = '<strong>1. ISR + Eg(t) (Vulnerabilidad):</strong> CRÍTICA. Puntos ciegos sin cobertura y capital expuesto a pérdida irreversible.';
+        mIce.innerHTML = '<strong>2. ICE + ILO (Coherencia y Lealtad):</strong> BAJA. Faltan evidencias sólidas o compromiso completo con los parámetros.';
+        mTim.innerHTML = '<strong>3. Reloj de Poder (Timing):</strong> PREMATURO. Ejecutar hoy equivale a colapso sistémico.';
+        lista.innerHTML = '<li>Qué hacer ahora: Congela cualquier firma, pago o traslado inmediato. Reúne hechos verificables antes de mover un dólar.</li><li>Qué callar (Omisión Controlada): Silencio absoluto ante terceros, socios o entorno. No reveles tu capital ni tus planes.</li><li>Cuándo volver a evaluar: En 30 días, una vez que tu avance real supere el 40% con respaldo documental.</li>';
+      } else if (estado === 'AMBAR') {
+        document.getElementById('luz-ambar').classList.add('on');
+        titulo.innerText = '🟡 DETENERSE / ESPERAR VENTANA';
+        titulo.style.color = 'var(--amber)';
+        desc.innerText = 'El vector tiene base, pero el momento (Timing) o la ruta de extracción aún son débiles.';
+        mIsr.innerHTML = '<strong>1. ISR + Eg(t) (Vulnerabilidad):</strong> MEDIA. Existen riesgos externos controlables si no comprometes todo tu margen.';
+        mIce.innerHTML = '<strong>2. ICE + ILO (Coherencia y Lealtad):</strong> MODERADA. Alineación aceptable, pero requiere auditar a terceros involucrados.';
+        mTim.innerHTML = '<strong>3. Reloj de Poder (Timing):</strong> EN ESPERA. Activa protocolo de observación antes del movimiento final.';
+        lista.innerHTML = '<li>Qué hacer ahora: Asegura tu ruta de salida (liquidez de respaldo o transporte propio) antes de comprometer recursos.</li><li>Qué callar (Omisión Controlada): No des explicaciones ni cedas ante presión de tiempo de otras personas.</li><li>Cuándo volver a evaluar: En 14 días tras verificar tus puntos ciegos.</li>';
+      } else {
+        document.getElementById('luz-verde').classList.add('on');
+        titulo.innerText = '🟢 AVANZAR (LUZ VERDE)';
+        titulo.style.color = 'var(--green)';
+        desc.innerText = 'Parámetros alineados, evidencia sólida y disciplina operativa confirmada.';
+        mIsr.innerHTML = '<strong>1. ISR + Eg(t) (Vulnerabilidad):</strong> CONTROLADA. Margen de seguridad protegido frente al entorno.';
+        mIce.innerHTML = '<strong>2. ICE + ILO (Coherencia y Lealtad):</strong> ALTA. Ejecución coherente con tus capacidades y datos reales.';
+        mTim.innerHTML = '<strong>3. Reloj de Poder (Timing):</strong> ÓPTIMO. Ventana abierta para ejecución táctica.';
+        lista.innerHTML = '<li>Qué hacer ahora: Ejecuta el paso planificado manteniendo intacta tu reserva de emergencia.</li><li>Qué callar (Omisión Controlada): Comunica únicamente lo estrictamente necesario para operar; mantén reserva de tus márgenes.</li><li>Próximo control: Auditoría de seguimiento en 30 días.</li>';
+      }
+
+      const msgWa = encodeURIComponent(`Hola, acabo de ejecutar MI CDV. Mi vector: "${idea}". Resultado del Semáforo: ${estado}. Solicito auditoría táctica completa.`);
+      document.getElementById('link-wa').href = `https://wa.me/${TELEFONO_OPERADOR}?text=${msgWa}`;
+      const resultado = document.getElementById('resultado');
+      resultado.style.display = 'block';
+      resultado.scrollIntoView({ behavior: 'smooth' });
+    }
+  </script>
+</body>
+</html>
